@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -135,5 +136,51 @@ class PagesIT {
 
     assertEquals(404, page.statusCode());
     assertEquals("Demo - Error", Demo.title(page));
+    assertEquals("404: Not Found", errorMessage(page));
+  }
+
+  @Test
+  void badRequestShowsItsMessage() throws Exception {
+    HttpResponse<String> page = Session.loggedIn(Demo.USER).get("/features/bad-request");
+
+    assertEquals(400, page.statusCode());
+    assertEquals("400: Bad Request", errorMessage(page));
+  }
+
+  /** A 403 said "An unknown error has occurred.", which reads as a crash (#119). */
+  @Test
+  void forbiddenSaysTheUserIsNotAuthorized() throws Exception {
+    HttpResponse<String> page = Session.loggedIn(Demo.USER).get("/features/forbidden");
+
+    assertEquals(403, page.statusCode());
+    assertEquals("Demo - Error", Demo.title(page));
+    assertEquals("403: Forbidden - You are not authorized to view this page.", errorMessage(page));
+  }
+
+  /** Another status shows the container's message with its code. */
+  @Test
+  void otherStatusShowsTheContainersMessage() throws Exception {
+    HttpResponse<String> page = Session.loggedIn(Demo.USER).post("/features/bad-request", Map.of());
+
+    assertEquals(405, page.statusCode());
+    assertTrue(errorMessage(page).startsWith("405: "), errorMessage(page));
+  }
+
+  /** A request for /error itself has no status, which threw a NullPointerException. */
+  @Test
+  void errorPageRequestedDirectlyShowsTheUnknownError() throws Exception {
+    HttpResponse<String> page = Session.anonymous().get("/error");
+
+    assertEquals(200, page.statusCode());
+    assertEquals("An unknown error has occurred.", errorMessage(page));
+  }
+
+  /** The error page's message. */
+  private static String errorMessage(HttpResponse<String> page) {
+    Matcher m =
+        Pattern.compile("<div class=\"message-box error-message\">(.*?)</div>", Pattern.DOTALL)
+            .matcher(page.body());
+    assertTrue(m.find(), page.body());
+    return m.group(1).trim();
   }
 }
