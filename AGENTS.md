@@ -240,5 +240,6 @@ the pull request's required checks.
   Release-only change: `VERSION` only. Never change `VERSION` unless asked.
 - Release notes: PR description for the maintainer to add to the release; include upgrade steps.
   Versions: [Semantic Versioning](https://semver.org/), as in the README's Release section.
-- Queue: the period's GitHub organization project. The agent cannot add items; report opened
-  PRs and issues so the person can add them.
+- Queue: the period's GitHub organization project. A scheduled job adds issues labeled
+  `source::ai`, and pull requests with that label and no linked issue. Label what you open;
+  don't ask the person to add it.
