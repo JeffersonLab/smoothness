@@ -1,1 +1,37 @@
 group = 'org.jlab'
+
+// Libraries that reach the build only through others: the oldest versions with no published
+// advisory, which a dependency asking for an older one gets instead.
+// None is in the war: Wildfly provides each at run time, at its own version.
+def fixedVersions = [
+    'com.fasterxml.jackson.core:jackson-core'    : '2.21.7',
+    'com.fasterxml.jackson.core:jackson-databind': '2.21.7',
+    'commons-io:commons-io'                      : '2.21.0',
+    'org.apache.logging.log4j:log4j-api'         : '2.26.1',
+]
+// Whether version a is older than b, comparing their numeric parts in turn
+def olderThan = { String a, String b ->
+    if (!a) {
+        return true
+    }
+    def parts = { String v -> v.tokenize('.-').collect { it.isInteger() ? it.toInteger() : 0 } }
+    def x = parts(a), y = parts(b)
+    for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+        def d = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+        if (d != 0) {
+            return d < 0
+        }
+    }
+    return false
+}
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            def fixed = fixedVersions["${details.requested.group}:${details.requested.name}"]
+            if (fixed && olderThan(details.requested.version, fixed)) {
+                details.useVersion(fixed)
+                details.because('the version asked for has published advisories')
+            }
+        }
+    }
+}

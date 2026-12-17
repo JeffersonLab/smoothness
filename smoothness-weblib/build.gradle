@@ -1,3 +1,13 @@
+// The Node plugin asks for jackson 2.14.2, which has published advisories; the root build.gradle
+// raises the same libraries elsewhere
+buildscript {
+    dependencies {
+        constraints {
+            classpath('com.fasterxml.jackson.core:jackson-databind:2.21.7')
+            classpath('com.fasterxml.jackson.core:jackson-core:2.21.7')
+        }
+    }
+}
 plugins {
     id 'java-library'
     id 'com.github.node-gradle.node' version '7.1.0'
@@ -21,7 +31,7 @@ repositories {
 }
 dependencies {
     // Smoothness setup should install this into Wildfly
-    compileOnly 'org.keycloak:keycloak-admin-client:26.0.6'
+    compileOnly 'org.keycloak:keycloak-admin-client:26.0.13'
 
     // Wildfly 37.0.1.Final provides:
     compileOnly 'jakarta.platform:jakarta.jakartaee-api:10.0.0',
