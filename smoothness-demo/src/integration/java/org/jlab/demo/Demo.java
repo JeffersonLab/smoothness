@@ -249,9 +249,10 @@ final class Demo {
 
   /**
    * Trusts the usual CAs, plus the self-signed certificate for localhost in the
-   * jeffersonlab/wildfly image that the demo runs in. If a new version of that image changes its
-   * certificate, the tests fail with an SSLHandshakeException: save the new one with {@code openssl
-   * s_client -connect localhost:8443 </dev/null | openssl x509 >
+   * jeffersonlab/wildfly image that the demo runs in, a copy of that project's {@code
+   * config/localhost-demo.crt}. Since version 4.0.0 every build of the image serves that same
+   * certificate. If a new version changes it, the tests fail with an SSLHandshakeException: save
+   * the new one with {@code openssl s_client -connect localhost:8443 </dev/null | openssl x509 >
    * smoothness-demo/src/integration/resources/wildfly-localhost.crt}
    */
   private static SSLContext sslContext() {
