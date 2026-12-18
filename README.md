@@ -170,7 +170,7 @@ FRONTEND_SERVER_URL=https://localhost:8443
 ```
 Further, the local DataSource must also leverage localhost port forwarding so the `standalone.xml` connection-url field should be: `jdbc:oracle:thin:@//localhost:1521/xepdb1`.  
 
-The [server](https://github.com/JeffersonLab/wildfly/blob/main/scripts/server-setup.sh) and [app](https://github.com/JeffersonLab/wildfly/blob/main/scripts/app-setup.sh) setup scripts can be used to setup a local instance of Wildfly. 
+The [wildfly-lib.sh](https://github.com/JeffersonLab/wildfly/blob/main/scripts/wildfly-lib.sh) setup functions can be used to setup a local instance of Wildfly, with an env file such as [container/app/app-setup.env](container/app/app-setup.env).
 
 ## CDN archive
 `./gradlew build` also generates `smoothness-weblib/build/distributions/smoothness-cdn.tar.gz`.
